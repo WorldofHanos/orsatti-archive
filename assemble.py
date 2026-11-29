@@ -1158,8 +1158,7 @@ _rep(_M['Frank H. tries the family game'],'text',' He later spent ten years in t
 _rep(_P['Ernie F. Orsatti'],'note','won Best Stunt Coordinator for a feature film for Death Wish 3 at the 1986 Stunt Man Awards, sharing the category with Gary McLarty.','won a 1986 Stunt Man Award.')
 # Noon bio: Hawkeye details live on the 2022 card
 _rep(_P['Noon Orsatti'],'note','Two 2022 Primetime Emmy nominations for Hawkeye (stunt coordination; stunt performance, "Echoes").','Emmy-nominated for Hawkeye (2022).')
-# Rowbie bio: Cheaper by the Dozen memory lives in that film's fun fact
-_rep(_P['Rowbie Orsatti'],'note',' As a child on Cheaper by the Dozen he tested gags off camera for the young actors and appeared in the moon-bounce scene with Steve Martin.','')
+# Rowbie bio: approved rewrite (Nov 29, 2026) intentionally keeps the Cheaper by the Dozen memory
 # Film fun facts
 _dga=_M['Noon earns his DGA card']
 for _f in data['films']:
@@ -1222,6 +1221,11 @@ import re as _re
 for _f in data['films']:
     for _c in _f['credits']:
         _c['role']=_re.sub(r'\s*\(upcoming(?:, \d{4})?\)','',_c['role'])
+# --- Scrubs: Rowbie's Pilgrim Kid credit is S5E21 "My Fallen Idol", aired May 2, 2006 (IMDb, TMDB, Rotten Tomatoes); credit-level year so Noon's 2003–2009 run is untouched
+for _f in data['films']:
+    if _f['title']=='Scrubs' and _f['type']=='tv':
+        for _c in _f['credits']:
+            if _c['person']=='Rowbie Orsatti' and _c['role']=='as Pilgrim Kid · 1 episode': _c['year']=2006
 for _m in data['milestones']:
   if _m['title'] in _RETITLE_PENDING: _m['title']=_RETITLE_PENDING[_m['title']]
 # Serve remote Commons hotlinks from local copies (same rendition, byte-identical; see localized_photos.json)
