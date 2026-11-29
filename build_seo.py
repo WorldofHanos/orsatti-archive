@@ -21,7 +21,7 @@ def credits_for(p):
     for f in D['films']:
         for c in f.get('credits', []):
             if c['person'].startswith(s):
-                out.append((f.get('year'), f['title'], c.get('role'), f.get('imdb'), f.get('type'), f.get('releaseDate') or ''))
+                out.append((c.get('year') or f.get('year'), f['title'], c.get('role'), f.get('imdb'), f.get('type'), f.get('releaseDate') or ''))
     seen, res = set(), []
     for r in sorted(out, key=lambda r: (r[0] or 0, r[5] if len(r) > 5 else '', r[1] or '')):
         k = (r[0], r[1], r[2])
