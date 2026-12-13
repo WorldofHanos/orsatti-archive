@@ -99,7 +99,7 @@ for p in D['people']:
         b += f'<h2>Credits in the archive ({len(cr)})</h2><ul class="sp-list">'
         for y, t, role, imdb, typ in cr:
             tt = f'<a href="{e(imdb)}" rel="noopener">{e(t)}</a>' if imdb else e(t)
-            tag = ' <i>TV</i>' if typ == 'tv' else ' <i>Music Video</i>' if typ == 'music_video' else ''
+            tag = ' <i>TV</i>' if typ == 'tv' else ' <i>Music Video</i>' if typ == 'music_video' else ' <i>Short</i>' if typ == 'short' else ''
             b += f'<li><span class="fy">{e(str(y or ""))}</span> {tt}{tag}{" <span class=fr>" + e(role) + "</span>" if role else ""}</li>'
         b += '</ul>'
     ms = milestones_for(p)

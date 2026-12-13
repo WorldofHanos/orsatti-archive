@@ -1226,6 +1226,28 @@ for _f in data['films']:
     if _f['title']=='Scrubs' and _f['type']=='tv':
         for _c in _f['credits']:
             if _c['person']=='Rowbie Orsatti' and _c['role']=='as Pilgrim Kid · 1 episode': _c['year']=2006
+# --- Dec 13, 2026 updates (approved by family)
+def _filmrec(title,year): return [f for f in data['films'] if f['title']==title and f['year']==year]
+for _f in _filmrec('Jason',2027): _f['poster']='posters/jason-2027-imdb.jpg'
+for _f in _filmrec('Criminal Minds',2011):
+    for _c in _f['credits']:
+        if _c['person']=='Rowbie Orsatti':
+            _c['role']='Stunts (2 eps, 2011–2012)'; _c['source']=_c['source']+'; https://www.imdb.com/title/tt2174385/fullcredits/'
+for _f in _filmrec('The Terminal List',2026):
+    for _c in _f['credits']:
+        if _c['person']=='Noon Orsatti':
+            _c['role']='Co-stunt coordinator (Season 2, 8 eps)'; _c['source']=_c['source']+'; https://www.imdb.com/title/tt42592176/fullcredits/'
+for _f in _filmrec('Light as a Feather',2018): _f['year']=2019   # IMDb: Rowbie's episode is 2019
+_new=[
+ dict(title='The Gospel of Christmas',year=2026,type='movie',tmdb=None,imdb='https://www.imdb.com/title/tt38420997/',poster=None,credits=[dict(person='Noon Orsatti',role='Stunt utility',source='https://www.imdb.com/name/nm0650687/; https://www.metacritic.com/movie/the-gospel-of-christmas/credits/')]),
+ dict(title='Sub Urban: Cirque',year=2021,type='music_video',tmdb=None,imdb='https://www.imdb.com/title/tt14183864/',poster=None,credits=[dict(person='Rowbie Orsatti',role='Stunt double: Sub Urban',source='https://www.imdb.com/name/nm1769066/fullcredits/')]),
+ dict(title='Good Luck, and Godspeed',year=2010,type='short',tmdb=None,imdb='https://www.imdb.com/title/tt1776199/',poster=None,credits=[dict(person='Rowbie Orsatti',role='Stunts',source='https://www.imdb.com/name/nm1769066/fullcredits/')]),
+]
+for _n in _new:
+    data['films']=[f for f in data['films'] if not (f['title']==_n['title'] and f['year']==_n['year'])]
+    data['films'].append(dict(boxOffice=None,boxOfficeText=None,boxOfficeSource=None,funFacts=[],media=[],**_n))
+_k=[f for f in data['films'] if f.get('boxOffice')]
+data['boxOfficeSummary'].update(total=sum(f['boxOffice'] for f in _k),withData=len(_k),films=sum(1 for f in data['films'] if f['type'] in ('movie','short')),tvShows=sum(1 for f in data['films'] if f['type']=='tv'))
 for _m in data['milestones']:
   if _m['title'] in _RETITLE_PENDING: _m['title']=_RETITLE_PENDING[_m['title']]
 # Serve remote Commons hotlinks from local copies (same rendition, byte-identical; see localized_photos.json)

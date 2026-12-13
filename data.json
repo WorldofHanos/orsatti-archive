@@ -8682,8 +8682,8 @@
    "credits": [
     {
      "person": "Rowbie Orsatti",
-     "role": "Stunts (1 ep, 2011: \"Self-Fulfilling Prophecy\")",
-     "source": "Orsatti family; https://www.imdb.com/title/tt2078078/fullcredits/"
+     "role": "Stunts (2 eps, 2011–2012)",
+     "source": "Orsatti family; https://www.imdb.com/title/tt2078078/fullcredits/; https://www.imdb.com/title/tt2174385/fullcredits/"
     }
    ],
    "funFacts": [],
@@ -8876,7 +8876,7 @@
   },
   {
    "title": "Light as a Feather",
-   "year": 2018,
+   "year": 2019,
    "type": "tv",
    "tmdb": "https://www.themoviedb.org/tv/81829-light-as-a-feather",
    "imdb": null,
@@ -9314,8 +9314,8 @@
    "credits": [
     {
      "person": "Noon Orsatti",
-     "role": "Additional stunt coordinator (Season 2)",
-     "source": "Orsatti family"
+     "role": "Co-stunt coordinator (Season 2, 8 eps)",
+     "source": "Orsatti family; https://www.imdb.com/title/tt42592176/fullcredits/"
     }
    ],
    "funFacts": [],
@@ -9579,7 +9579,7 @@
    "type": "movie",
    "tmdb": "https://www.themoviedb.org/movie/1519647-jason",
    "imdb": "https://www.imdb.com/title/tt7464054/",
-   "poster": null,
+   "poster": "posters/jason-2027-imdb.jpg",
    "boxOffice": null,
    "boxOfficeText": null,
    "boxOfficeSource": null,
@@ -9593,6 +9593,66 @@
    "funFacts": [],
    "media": [],
    "yearSource": "https://deadline.com/2026/11/new-friday-13-movie-jason-cast-release-date-title-1237226827/ (Steve Miner directs; 13th Friday the 13th film; theatrical release Aug 13, 2027)"
+  },
+  {
+   "boxOffice": null,
+   "boxOfficeText": null,
+   "boxOfficeSource": null,
+   "funFacts": [],
+   "media": [],
+   "title": "The Gospel of Christmas",
+   "year": 2026,
+   "type": "movie",
+   "tmdb": null,
+   "imdb": "https://www.imdb.com/title/tt38420997/",
+   "poster": null,
+   "credits": [
+    {
+     "person": "Noon Orsatti",
+     "role": "Stunt utility",
+     "source": "https://www.imdb.com/name/nm0650687/; https://www.metacritic.com/movie/the-gospel-of-christmas/credits/"
+    }
+   ]
+  },
+  {
+   "boxOffice": null,
+   "boxOfficeText": null,
+   "boxOfficeSource": null,
+   "funFacts": [],
+   "media": [],
+   "title": "Sub Urban: Cirque",
+   "year": 2021,
+   "type": "music_video",
+   "tmdb": null,
+   "imdb": "https://www.imdb.com/title/tt14183864/",
+   "poster": null,
+   "credits": [
+    {
+     "person": "Rowbie Orsatti",
+     "role": "Stunt double: Sub Urban",
+     "source": "https://www.imdb.com/name/nm1769066/fullcredits/"
+    }
+   ]
+  },
+  {
+   "boxOffice": null,
+   "boxOfficeText": null,
+   "boxOfficeSource": null,
+   "funFacts": [],
+   "media": [],
+   "title": "Good Luck, and Godspeed",
+   "year": 2010,
+   "type": "short",
+   "tmdb": null,
+   "imdb": "https://www.imdb.com/title/tt1776199/",
+   "poster": null,
+   "credits": [
+    {
+     "person": "Rowbie Orsatti",
+     "role": "Stunts",
+     "source": "https://www.imdb.com/name/nm1769066/fullcredits/"
+    }
+   ]
   }
  ],
  "milestones": [
@@ -10818,7 +10878,7 @@
  "boxOfficeSummary": {
   "total": 17036378244,
   "withData": 182,
-  "films": 337,
+  "films": 339,
   "tvShows": 71,
   "note": "Worldwide gross from each film's Wikipedia infobox; each film counted once; TV series excluded/null."
  }
