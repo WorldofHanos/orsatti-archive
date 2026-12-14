@@ -1261,6 +1261,12 @@ for _f in data['films']:
 for _f in data['films']:
     if _f['title']=='Sub Urban: Cirque' and _f['year']==2021 and not any(m.get('id')=='6vNh-QW6Hlc' for m in _f.get('media',[])):
         _f['media']=_f.get('media',[])+[{'type':'youtube','title':'Sub Urban - Cirque [Official Music Video]','url':'https://www.youtube.com/watch?v=6vNh-QW6Hlc','id':'6vNh-QW6Hlc'}]
+# --- Official trailers in film pop-ups, first batch (Dec 13, 2026)
+_TRAILERS=[('Extraction 2', 2023, 'EXTRACTION 2 | Official Trailer | Netflix', 'Y274jZs5s7s'), ('Hawkeye', 2021, 'Marvel Studios’ Hawkeye | Official Trailer | Disney+', '5VYb3B1ETlk'), ('Thunderbolts*', 2025, 'Marvel Studios’ Thunderbolts* | Final Trailer | In Theaters May 2', '-sAOWhvheK8'), ('Project X', 2012, 'Project X - Official Trailer 2 [HD]', 'l5m4bPQLPZ8'), ('Let Me In', 2010, 'Let Me In - Official UK Trailer (2010)', 'NyXBtJA9JJc'), ('The Terminator', 1984, 'THE TERMINATOR (1984) | Official Trailer | MGM', 'nGrW-OR2uDk'), ('First Blood', 1982, 'First Blood (1982 Movie) Official 40th Anniversary Trailer - Sylvester Stallone', 'Rl_4vPKDijQ'), ('Beetlejuice', 1988, 'Beetlejuice - Original Theatrical Trailer', 'GuyNP-XyFHs'), ('Hoosiers', 1986, 'Hoosiers (1986) | Official Trailer | MGM Studios', '12h5KGHU8Mg'), ("Bill & Ted's Excellent Adventure", 1989, "BILL & TED'S EXCELLENT ADVENTURE (1988) | Official Trailer | MGM", 'oUDIBzecP1I'), ('The Poseidon Adventure', 1972, 'The Poseidon Adventure | #TBT Trailer | 20th Century FOX', 'H_5w-WmSdz0')]
+for _t,_y,_ti,_id in _TRAILERS:
+    for _f in data['films']:
+        if _f['title']==_t and _f['year']==_y and not any(m.get('id')==_id for m in _f.get('media',[])):
+            _f['media']=_f.get('media',[])+[{'type':'youtube','title':_ti,'url':'https://www.youtube.com/watch?v='+_id,'id':_id}]
 # Serve remote Commons hotlinks from local copies (same rendition, byte-identical; see localized_photos.json)
 _LOC=json.load(open('localized_photos.json'))
 def _localize(o):
