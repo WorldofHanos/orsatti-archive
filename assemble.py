@@ -1250,6 +1250,9 @@ _k=[f for f in data['films'] if f.get('boxOffice')]
 data['boxOfficeSummary'].update(total=sum(f['boxOffice'] for f in _k),withData=len(_k),films=sum(1 for f in data['films'] if f['type'] in ('movie','short')),tvShows=sum(1 for f in data['films'] if f['type']=='tv'))
 for _m in data['milestones']:
   if _m['title'] in _RETITLE_PENDING: _m['title']=_RETITLE_PENDING[_m['title']]
+# --- The Gospel of Christmas (2026): poster from its IMDb title page (Dec 13, 2026)
+for _f in data['films']:
+    if _f['title']=='The Gospel of Christmas' and _f['year']==2026: _f['poster']='posters/gospel-of-christmas-2026-imdb.jpg'
 # Serve remote Commons hotlinks from local copies (same rendition, byte-identical; see localized_photos.json)
 _LOC=json.load(open('localized_photos.json'))
 def _localize(o):
