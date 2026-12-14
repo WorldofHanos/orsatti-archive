@@ -1320,6 +1320,7 @@ _localize(data)
 json.dump(data,open('data.json','w'),indent=1,ensure_ascii=False)
 print(len(fl),len(known),data['boxOfficeSummary']['total'])
 
+import runpy
+runpy.run_path('build_og.py')  # share images (og-v2.png, og/people/*.png) before the SEO tags that point at them
 # Static SEO layer (people pages, index meta/JSON-LD/noscript, sitemap, robots)
-import runpy; runpy.run_path('build_seo.py')
-runpy.run_path('build_og.py')  # share image numbers stay current
+runpy.run_path('build_seo.py')

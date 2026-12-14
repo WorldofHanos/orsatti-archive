@@ -7,9 +7,13 @@ e = lambda s: html.escape(s or '', quote=True)
 short = lambda n: n.split(' (')[0]
 def slug(n): return re.sub(r'[^a-z0-9]+', '-', short(n).lower()).strip('-')
 TITLE = 'Orsatti Family Film Archive | A Hollywood Family Since 1923'
+OG_TITLE = 'The Orsatti Film Archive | A Hollywood Family Since 1923'  # homepage share/preview title (og:title, twitter:title)
 DESC = ("The Orsattis, a Hollywood family since 1923: stunt work by Ernie, Frank H., Ernie F., Noon and "
         f"Rowbie Orsatti, Ken Orsatti of SAG, and {D['boxOfficeSummary']['films'] + D['boxOfficeSummary']['tvShows']} films and series.")
-IMG = SITE + '/og.png'
+IMG = SITE + '/og.png'  # legacy share image, kept in place
+OG_IMG = SITE + '/og-v2.png'  # Option C poster wall, approved Dec 14, 2026
+OG_ALT = 'The Orsatti Film Archive logo surrounded by film posters'
+HOME_DESC = 'A Hollywood family since 1923. Photos, milestones and credits across 410 films and series, from the silent era to today.'
 today = datetime.date.today().isoformat()
 
 def credits_for(p):
@@ -119,14 +123,36 @@ def org_sameas():
     out += [u for n in order for u in EXT[n] if 'wikidata.org' in u]
     return out
 
-def head(title, desc, url, img, ld, prefix=''):
+def _img_size(u):
+    """(width, height) of a local image given its absolute site URL, or None."""
+    import struct
+    path = u[len(SITE) + 1:] if u.startswith(SITE + '/') else u
+    try: d = open(path, 'rb').read()
+    except OSError: return None
+    if d[:8] == b'\x89PNG\r\n\x1a\n': return struct.unpack('>II', d[16:24])
+    i = 2
+    while i < len(d) - 9:
+        if d[i] != 0xFF: i += 1; continue
+        m = d[i+1]
+        if m in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+            h, w = struct.unpack('>HH', d[i+5:i+9]); return w, h
+        if m in (0xD8, 0x01) or 0xD0 <= m <= 0xD7: i += 2; continue
+        i += 2 + struct.unpack('>H', d[i+2:i+4])[0]
+    return None
+
+def head(title, desc, url, img, ld, prefix='', alt=None, share_title=None, share_desc=None):
+    share_desc = share_desc or desc
+    share_title = share_title or title
+    size = _img_size(img)
+    dims = (f'<meta property="og:image:width" content="{size[0]}"><meta property="og:image:height" content="{size[1]}">' if size else '')
+    dims += (f'<meta property="og:image:alt" content="{e(alt)}"><meta name="twitter:image:alt" content="{e(alt)}">' if alt else '')
     return (f'<title>{e(title)}</title><meta name="description" content="{e(desc)}"><meta name="robots" content="max-image-preview:large">'
             f'<link rel="canonical" href="{e(url)}">'
             f'<meta property="og:site_name" content="The Orsatti Film Archive"><meta property="og:type" content="website">'
-            f'<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">'
-            f'<meta property="og:url" content="{e(url)}"><meta property="og:image" content="{e(img)}">'
-            f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}">'
-            f'<meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{e(img)}">'
+            f'<meta property="og:title" content="{e(share_title)}"><meta property="og:description" content="{e(share_desc)}">'
+            f'<meta property="og:url" content="{e(url)}"><meta property="og:image" content="{e(img)}">{dims}'
+            f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(share_title)}">'
+            f'<meta name="twitter:description" content="{e(share_desc)}"><meta name="twitter:image" content="{e(img)}">'
             f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')
 
 SHELL = '''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -148,7 +174,11 @@ for p in D['people']:
     first = (p.get('note') or '').split('\n')[0]
     desc = first if len(first) <= 160 else first[:157].rsplit(' ', 1)[0] + '…'
     title = f"{p['name']}{', ' + p['years'] if p.get('years') else ''} | The Orsatti Film Archive"
-    img = SITE + '/' + p['photo'] if p.get('photo') else IMG
+    card = f'og/people/{s}.png'
+    if p.get('photo') and os.path.exists(card):
+        img, alt = SITE + '/' + card, f"{short(p['name'])} portrait, The Orsatti Film Archive"
+    else:
+        img, alt = OG_IMG, OG_ALT
     b = '<article class="sp-person">'
     if p.get('photo'):
         b += f'<img class="sp-portrait" src="../{e(p["photo"])}" alt="{e(p.get("photoCaption") or p["name"])}">'
@@ -176,7 +206,7 @@ for p in D['people']:
     if srcs: b += '<p class="src">Sources: ' + ' · '.join(link(x) for x in srcs) + '</p>'
     b += '</article>'
     ld = {'@context': 'https://schema.org', **person_ld(p)}
-    open(f'people/{s}.html', 'w').write(SHELL.format(head=head(title, desc, url, img, ld), body=b, pre='../'))
+    open(f'people/{s}.html', 'w').write(SHELL.format(head=head(title, desc, url, img, ld, alt=alt), body=b, pre='../'))
     pages.append((p, s, desc))
 
 # family hub page
@@ -186,7 +216,7 @@ for p, s, desc in pages:
 hub += '</ul></article>'
 hub_ld = {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': 'The Orsatti Family', 'url': SITE + '/people/',
           'hasPart': [person_ld(p) for p, _, _ in pages]}
-open('people/index.html', 'w').write(SHELL.format(head=head('The Orsatti Family | The Orsatti Film Archive', DESC, SITE + '/people/', IMG, hub_ld), body=hub, pre='../'))
+open('people/index.html', 'w').write(SHELL.format(head=head('The Orsatti Family | The Orsatti Film Archive', DESC, SITE + '/people/', OG_IMG, hub_ld, alt=OG_ALT), body=hub, pre='../'))
 
 # index.html: generated head block + noscript summary between markers
 site_ld = {'@context': 'https://schema.org', '@graph': [
@@ -194,7 +224,7 @@ site_ld = {'@context': 'https://schema.org', '@graph': [
     {'@type': 'WebPage', 'url': SITE + '/', 'name': TITLE, 'primaryImageOfPage': {'@type': 'ImageObject', 'url': SITE + '/logo-square.png', 'width': 1200, 'height': 1200}},
     {'@type': 'Organization', 'name': 'The Orsatti Film Archive', 'alternateName': 'Orsatti Archive', 'url': SITE + '/', 'logo': SITE + '/logo-square.png', 'sameAs': org_sameas()},
     *[person_ld(p) for p, _, _ in pages]]}
-H = '<!--SEO:HEAD-->' + head(TITLE, DESC, SITE + '/', IMG, site_ld) + '<link rel="stylesheet" href="seo.css"><!--/SEO:HEAD-->'
+H = '<!--SEO:HEAD-->' + head(TITLE, DESC, SITE + '/', OG_IMG, site_ld, alt=OG_ALT, share_title=OG_TITLE, share_desc=HOME_DESC) + '<link rel="stylesheet" href="seo.css"><!--/SEO:HEAD-->'
 N = ('<!--SEO:BODY--><noscript><section class="sp-main"><h2>The Orsatti Family</h2><ul class="sp-fam">' +
      ''.join(f'<li><a href="people/{s}.html"><b>{e(p["name"])}</b></a>{" <span class=fy>" + e(p["years"]) + "</span>" if p.get("years") else ""}<br><span>{e(desc)}</span></li>' for p, s, desc in pages) +
      '</ul></section></noscript><!--/SEO:BODY-->')
