@@ -47,13 +47,77 @@ def link(u):
         out.append(f'<a href="{e(m2.group(1))}" rel="noopener"' + (f' title="{e(note)}"' if note else '') + f'>{e(host)}</a>')
     return '; '.join(out)
 
+# Structured-data links to the family's public records (only IDs that exist and match the person).
+EXT = {
+    'Ernie Orsatti': ['https://en.wikipedia.org/wiki/Ernie_Orsatti', 'https://www.wikidata.org/wiki/Q5394666'],
+    'Vic Orsatti': ['https://en.wikipedia.org/wiki/Victor_Orsatti', 'https://www.wikidata.org/wiki/Q7926210'],
+    'Ken Orsatti (Alfred Kendall)': ['https://en.wikipedia.org/wiki/Ken_Orsatti', 'https://www.wikidata.org/wiki/Q16018873'],
+    'Ernie F. Orsatti': ['https://www.wikidata.org/wiki/Q29509967'],
+    'Noon Orsatti': ['https://www.wikidata.org/wiki/Q29481324'],
+}
+# Roles and dates exactly as the site already states them (bios / years lines).
+JOBS = {
+    'Al Orsatti': 'Talent agent',
+    'Vic Orsatti': ['Talent agent', 'Film producer'],
+    'Ernie Orsatti': ['Baseball player', 'Stunt double'],
+    'Inez Gorman': 'Soprano',
+    'Frank P. Orsatti (agent)': 'Talent agent',
+    'Ernie F. Orsatti': ['Stunt performer', 'Stunt coordinator'],
+    'Frank H. Orsatti (stuntman)': ['Stunt performer', 'Stunt coordinator', 'Second-unit director'],
+    'Noon Orsatti': ['Stunt coordinator', 'Second-unit director'],
+    'Rowbie Orsatti': ['Stunt performer', 'Actor', 'Stunt coordinator'],
+    'Ken Orsatti (Alfred Kendall)': 'National executive director, Screen Actors Guild',
+}
+DATES = {
+    'Vic Orsatti': ('1905-11-25', '1984-06-09'),
+    'Ernie Orsatti': ('1902', '1968-09-04'),
+    'Inez Gorman': ('1912-10-31', '1986-12-06'),
+    'Ernie F. Orsatti': ('1940-02-13', '2020-09-12'),
+    'Frank H. Orsatti (stuntman)': ('1942-02-26', '2004-12-23'),
+    'Rowbie Orsatti': ('1991', None),
+    'Ken Orsatti (Alfred Kendall)': ('1932-01-31', '2010-08-31'),
+}
+PURL = lambda n: f"{SITE}/people/{slug(n)}.html"
+def ref(n): return {'@type': 'Person', 'name': short(n), 'url': PURL(n)}
+# Family relationships as the site states them (relation lines / bios).
+REL = {
+    'Al Orsatti': {'sibling': ['Frank P. Orsatti (agent)', 'Vic Orsatti', 'Ernie Orsatti'], 'children': ['Ken Orsatti (Alfred Kendall)']},
+    'Vic Orsatti': {'sibling': ['Ernie Orsatti', 'Frank P. Orsatti (agent)', 'Al Orsatti']},
+    'Ernie Orsatti': {'sibling': ['Frank P. Orsatti (agent)', 'Vic Orsatti', 'Al Orsatti'], 'spouse': ['Inez Gorman'], 'children': ['Ernie F. Orsatti', 'Frank H. Orsatti (stuntman)']},
+    'Inez Gorman': {'spouse': ['Ernie Orsatti'], 'children': ['Ernie F. Orsatti', 'Frank H. Orsatti (stuntman)']},
+    'Frank P. Orsatti (agent)': {'sibling': ['Vic Orsatti', 'Ernie Orsatti', 'Al Orsatti']},
+    'Ernie F. Orsatti': {'parent': ['Ernie Orsatti', 'Inez Gorman'], 'sibling': ['Frank H. Orsatti (stuntman)'], 'children': ['Noon Orsatti']},
+    'Frank H. Orsatti (stuntman)': {'parent': ['Ernie Orsatti', 'Inez Gorman'], 'sibling': ['Ernie F. Orsatti']},
+    'Noon Orsatti': {'parent': ['Ernie F. Orsatti'], 'children': ['Rowbie Orsatti']},
+    'Rowbie Orsatti': {'parent': ['Noon Orsatti']},
+    'Ken Orsatti (Alfred Kendall)': {'parent': ['Al Orsatti']},
+}
+
 def person_ld(p):
-    ld = {'@type': 'Person', 'name': short(p['name']), 'url': f"{SITE}/people/{slug(p['name'])}.html"}
+    n = p['name']
+    ld = {'@type': 'Person', 'name': short(n), 'url': PURL(n)}
     if p.get('birthName'): ld['alternateName'] = p['birthName']
-    if p.get('relation'): ld['description'] = p['relation']
+    ld['familyName'] = 'Gorman' if n == 'Inez Gorman' else 'Orsatti'
+    first = (p.get('note') or '').split('\n')[0].strip()
+    if first: ld['description'] = first
+    elif p.get('relation'): ld['description'] = p['relation']
+    if n in JOBS: ld['jobTitle'] = JOBS[n]
+    b, d = DATES.get(n, (None, None))
+    if b: ld['birthDate'] = b
+    if d: ld['deathDate'] = d
     if p.get('photo'): ld['image'] = SITE + '/' + p['photo']
-    if p.get('imdb'): ld['sameAs'] = [p['imdb']]
+    same = ([p['imdb']] if p.get('imdb') else []) + EXT.get(n, [])
+    if same: ld['sameAs'] = same
+    for k, v in REL.get(n, {}).items():
+        ld[k] = [ref(x) for x in v] if len(v) > 1 else ref(v[0])
     return ld
+
+def org_sameas():
+    out = [p['imdb'] for p in D['people'] if p.get('imdb')]
+    order = ['Ernie Orsatti', 'Vic Orsatti', 'Ken Orsatti (Alfred Kendall)', 'Ernie F. Orsatti', 'Noon Orsatti']
+    out += [u for n in order for u in EXT[n] if 'wikipedia.org' in u]
+    out += [u for n in order for u in EXT[n] if 'wikidata.org' in u]
+    return out
 
 def head(title, desc, url, img, ld, prefix=''):
     return (f'<title>{e(title)}</title><meta name="description" content="{e(desc)}"><meta name="robots" content="max-image-preview:large">'
@@ -128,7 +192,7 @@ open('people/index.html', 'w').write(SHELL.format(head=head('The Orsatti Family 
 site_ld = {'@context': 'https://schema.org', '@graph': [
     {'@type': 'WebSite', 'name': 'The Orsatti Film Archive', 'url': SITE + '/', 'description': DESC, 'image': SITE + '/logo-square.png'},
     {'@type': 'WebPage', 'url': SITE + '/', 'name': TITLE, 'primaryImageOfPage': {'@type': 'ImageObject', 'url': SITE + '/logo-square.png', 'width': 1200, 'height': 1200}},
-    {'@type': 'Organization', 'name': 'The Orsatti Film Archive', 'url': SITE + '/', 'logo': SITE + '/logo-square.png'},
+    {'@type': 'Organization', 'name': 'The Orsatti Film Archive', 'alternateName': 'Orsatti Archive', 'url': SITE + '/', 'logo': SITE + '/logo-square.png', 'sameAs': org_sameas()},
     *[person_ld(p) for p, _, _ in pages]]}
 H = '<!--SEO:HEAD-->' + head(TITLE, DESC, SITE + '/', IMG, site_ld) + '<link rel="stylesheet" href="seo.css"><!--/SEO:HEAD-->'
 N = ('<!--SEO:BODY--><noscript><section class="sp-main"><h2>The Orsatti Family</h2><ul class="sp-fam">' +
@@ -155,6 +219,6 @@ open('index.html', 'w').write(ix)
 
 urls = [SITE + '/', SITE + '/people/'] + [f'{SITE}/people/{s}.html' for _, s, _ in pages]
 open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    ''.join(f'  <url><loc>{u}</loc></url>\n' for u in urls) + '</urlset>\n')
+    ''.join(f'  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n' for u in urls) + '</urlset>\n')
 open('robots.txt', 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
 print('seo pages:', len(pages) + 1)
