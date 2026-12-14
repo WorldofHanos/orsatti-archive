@@ -1298,6 +1298,15 @@ for _f in data['films']:
 # --- The Third Vehicle (2005): poster from its IMDb title page, black bars trimmed (Dec 14, 2026)
 for _f in data['films']:
     if _f['title']=='The Third Vehicle' and _f['year']==2005: _f['poster']='posters/the-third-vehicle-2005-imdb.jpg'
+# --- Trailers batch 5 (Dec 14, 2026): Project X swap to non-age-restricted official Warner Bros. trailer; 10 newly verified official trailers
+for _f in data['films']:
+    if _f['title']=='Project X' and _f['year']==2012:
+        _f['media']=[{'type':'youtube','title':'Project X - Trailer 1','url':'https://www.youtube.com/watch?v=p8_U0n2oIHA','id':'p8_U0n2oIHA'} if m.get('id')=='l5m4bPQLPZ8' else m for m in _f.get('media',[])]
+_TRAILERS_B5=[('Drive Angry', 2011, 'DRIVE ANGRY 3D Trailer', 'lgIzYNHybgk'), ('Rambo', 2008, 'Rambo in UK Cinemas Feb 22', 'qupYhdVcSw8'), ('Club Dread', 2004, "Broken Lizard's Club Dread", 'lRCw4tNr42Q'), ('Just Married', 2003, 'Just Married', '3C-sYJmfeoE'), ("Big Momma's House", 2000, "Big Momma's House", 'W1byT7Vw8XE'), ('Men of Honor', 2000, 'Men Of Honor', 'OLBB351Ao1A'), ('Doctor Dolittle', 1998, 'Dr. Dolittle', 'jr-zWZy2pl0'), ('Cool As Ice', 1991, 'Cool As Ice - Trailer', '3LMnFmAGTCs'), ('Planet of the Apes', 1968, 'Planet Of The Apes (1968)', '34ihJ0O64co'), ('The Green Berets', 1968, 'Les Bérets Verts - Bande Annonce Officielle (VOST) -  John Wayne / David Janssen', 'wN_ZoyEGTvQ')]
+for _t,_y,_ti,_id in _TRAILERS_B5:
+    for _f in data['films']:
+        if _f['title']==_t and _f['year']==_y and not any(m.get('id')==_id for m in _f.get('media',[])):
+            _f['media']=_f.get('media',[])+[{'type':'youtube','title':_ti,'url':'https://www.youtube.com/watch?v='+_id,'id':_id}]
 # Serve remote Commons hotlinks from local copies (same rendition, byte-identical; see localized_photos.json)
 _LOC=json.load(open('localized_photos.json'))
 def _localize(o):
