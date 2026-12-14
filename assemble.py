@@ -1295,6 +1295,9 @@ for _t,_y,_ti,_id in _TRAILERS_B4:
 for _f in data['films']:
     if _f['title']=='The Golden Child' and _f['year']==1986 and not any(m.get('id')=='S7d9PyMIFFY' for m in _f.get('media',[])):
         _f['media']=_f.get('media',[])+[{'type':'youtube','title':'The Golden Child - Trailer','url':'https://www.youtube.com/watch?v=S7d9PyMIFFY','id':'S7d9PyMIFFY'}]
+# --- The Third Vehicle (2005): poster from its IMDb title page, black bars trimmed (Dec 14, 2026)
+for _f in data['films']:
+    if _f['title']=='The Third Vehicle' and _f['year']==2005: _f['poster']='posters/the-third-vehicle-2005-imdb.jpg'
 # Serve remote Commons hotlinks from local copies (same rendition, byte-identical; see localized_photos.json)
 _LOC=json.load(open('localized_photos.json'))
 def _localize(o):
