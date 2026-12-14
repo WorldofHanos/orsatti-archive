@@ -1279,6 +1279,12 @@ for _t,_y,_ti,_id in _TRAILERS_B2:
     for _f in data['films']:
         if _f['title']==_t and _f['year']==_y and not any(m.get('id')==_id for m in _f.get('media',[])):
             _f['media']=_f.get('media',[])+[{'type':'youtube','title':_ti,'url':'https://www.youtube.com/watch?v='+_id,'id':_id}]
+# --- Official trailers in pop-ups, 2007 back to 2003 (Dec 13, 2026)
+_TRAILERS_B3=[('The Pink Panther', 2006, 'THE PINK PANTHER | Official Trailer | MGM Studios', 'er7sxi-ur1A'), ("It's Always Sunny in Philadelphia", 2006, "It's Always Sunny In Philadelphia | Official Series Trailer | FX", 'blLAdGYPhiQ'), ('Nip/Tuck', 2006, 'Nip/Tuck | Official Series Trailer | FX', 'v6JdfGMQK98'), ('Entourage', 2004, '‘It’s Hollywood, Baby’ Trailer | Entourage | HBO Classics', 'K511zyLRWCU'), ('In Good Company', 2004, 'In Good Company Trailer', 'u8bNAa2gcMM'), ('Cheaper by the Dozen', 2003, 'Cheaper by the Dozen | Official Trailer | Disney+', 'Wq8Nsc5r2So'), ('The League of Extraordinary Gentlemen', 2003, 'The League of Extraordinary Gentlemen | #TBT Trailer | 20th Century FOX', 'fndHh-SEDe0'), ('Scrubs', 2003, 'Official Trailer | Scrubs Season 2', 'PYvHf75iiRw'), ('The Cat in the Hat', 2003, "DR. SEUSS' THE CAT IN THE HAT (2003) | Theatrical Trailer | Amblin", 'oIPq9Kp-9A0')]
+for _t,_y,_ti,_id in _TRAILERS_B3:
+    for _f in data['films']:
+        if _f['title']==_t and _f['year']==_y and not any(m.get('id')==_id for m in _f.get('media',[])):
+            _f['media']=_f.get('media',[])+[{'type':'youtube','title':_ti,'url':'https://www.youtube.com/watch?v='+_id,'id':_id}]
 # Serve remote Commons hotlinks from local copies (same rendition, byte-identical; see localized_photos.json)
 _LOC=json.load(open('localized_photos.json'))
 def _localize(o):
