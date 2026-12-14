@@ -1257,6 +1257,10 @@ for _f in data['films']:
 for _f in data['films']:
     if _f['title']=='Sub Urban: Cirque' and _f['year']==2021: _f['poster']='posters/sub-urban-cirque-2021-imdb.jpg'
     if _f['title']=='Good Luck, and Godspeed' and _f['year']==2010: _f['poster']='posters/good-luck-and-godspeed-2010-imdb.jpg'
+# --- Sub Urban: Cirque (2021): official music video embed in its pop-up (Dec 13, 2026)
+for _f in data['films']:
+    if _f['title']=='Sub Urban: Cirque' and _f['year']==2021 and not any(m.get('id')=='6vNh-QW6Hlc' for m in _f.get('media',[])):
+        _f['media']=_f.get('media',[])+[{'type':'youtube','title':'Sub Urban - Cirque [Official Music Video]','url':'https://www.youtube.com/watch?v=6vNh-QW6Hlc','id':'6vNh-QW6Hlc'}]
 # Serve remote Commons hotlinks from local copies (same rendition, byte-identical; see localized_photos.json)
 _LOC=json.load(open('localized_photos.json'))
 def _localize(o):
