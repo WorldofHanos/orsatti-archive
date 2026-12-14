@@ -1253,6 +1253,10 @@ for _m in data['milestones']:
 # --- The Gospel of Christmas (2026): poster from its IMDb title page (Dec 13, 2026)
 for _f in data['films']:
     if _f['title']=='The Gospel of Christmas' and _f['year']==2026: _f['poster']='posters/gospel-of-christmas-2026-imdb.jpg'
+# --- Sub Urban: Cirque (2021) and Good Luck, and Godspeed (2010): images from their IMDb title pages (Dec 13, 2026)
+for _f in data['films']:
+    if _f['title']=='Sub Urban: Cirque' and _f['year']==2021: _f['poster']='posters/sub-urban-cirque-2021-imdb.jpg'
+    if _f['title']=='Good Luck, and Godspeed' and _f['year']==2010: _f['poster']='posters/good-luck-and-godspeed-2010-imdb.jpg'
 # Serve remote Commons hotlinks from local copies (same rendition, byte-identical; see localized_photos.json)
 _LOC=json.load(open('localized_photos.json'))
 def _localize(o):
